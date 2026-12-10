@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA — Telegram companion</title>
+<style>
+:root{
+  --bg:#071326;--panel:#0c1c34;--panel2:#102541;--line:#1b3555;
+  --text:#eaf3ff;--muted:#91a8c5;--blue:#6cbcff;--blue2:#9bd5ff;
+  --glow:0 0 24px rgba(80,169,255,.13);--danger:#ff8f9b;
+}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 75% 0%,#132e50 0,#071326 42%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit} button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;max-width:1500px;margin:auto;padding:22px;gap:18px}
+.sidebar,.main{background:rgba(10,27,50,.88);border:1px solid var(--line);border-radius:22px;box-shadow:var(--glow)}
+.sidebar{padding:24px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 26px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#8bd2ff,#397bc0);display:grid;place-items:center;color:#071326;font-weight:900;font-size:21px;box-shadow:0 0 25px #397bc055}
+.brand h1{font-size:20px;letter-spacing:4px;margin:0}.brand small{display:block;color:var(--muted);letter-spacing:1.5px;font-size:9px}
+.nav-label{color:#6683a5;text-transform:uppercase;letter-spacing:1.7px;font-size:10px;padding:10px 12px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{border:0;background:transparent;color:#a9bdd5;text-align:left;padding:12px;border-radius:12px;display:flex;align-items:center;gap:12px;transition:.2s}
+.nav button:hover,.nav button.active{background:#173454;color:#eaf6ff}.nav button.active{box-shadow:inset 3px 0 var(--blue)}
+.ico{width:20px;text-align:center;color:var(--blue2);font-size:17px}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 0;color:var(--muted);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:7px;color:#9fd7ff}.dot{width:7px;height:7px;border-radius:50%;background:#64c3ff;box-shadow:0 0 10px #64c3ff}
+.main{padding:28px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}
+.eyebrow{color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:2px}
+h2{font-size:27px;margin:3px 0 0;letter-spacing:-.5px}.top-right{display:flex;align-items:center;gap:10px}
+.pill{border:1px solid #284766;color:#a9c5e3;border-radius:30px;padding:8px 12px;font-size:12px;background:#0a1b31}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#477fb1,#1b3657);font-weight:700}
+.notice{background:#102944;border:1px solid #254d70;border-radius:13px;padding:12px 15px;color:#b9d6f1;font-size:12px;margin-bottom:22px}
+.notice strong{color:#e6f4ff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat,.card{background:linear-gradient(145deg,#102541,#0b1c33);border:1px solid var(--line);border-radius:17px;padding:17px}
+.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:26px;font-weight:700;margin-top:5px}.stat .sub{font-size:11px;color:#7e9ab9;margin-top:2px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 0 12px}.section-head h3{margin:0;font-size:16px}.muted{color:var(--muted);font-size:12px}
+.search{width:260px;max-width:48%;background:#08182c;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;outline:none}.search:focus,input:focus{border-color:#5ba9e8}
+.chat-list{display:flex;flex-direction:column;gap:9px}
+.chat{display:flex;align-items:center;gap:12px;background:#0b1d34;border:1px solid #193451;border-radius:14px;padding:12px}
+.chat-avatar{width:42px;height:42px;border-radius:14px;background:#1a3b5d;display:grid;place-items:center;color:#bde2ff;font-weight:700}
+.chat-info{min-width:0;flex:1}.chat-info strong{display:block}.chat-info p{margin:2px 0 0;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{color:#7894b2;font-size:11px;align-self:flex-start}.tag{font-size:10px;border:1px solid #31587b;color:#9ccfff;border-radius:20px;padding:3px 8px}
+.page{display:none}.page.active{display:block}
+.archive-item{display:flex;gap:13px;align-items:flex-start;padding:15px;border-bottom:1px solid #1a3450}.archive-item:last-child{border:0}
+.archive-icon{width:38px;height:38px;border-radius:12px;background:#173654;display:grid;place-items:center;color:#9bd5ff;flex:none}
+.archive-text{flex:1}.archive-text strong{font-size:13px}.archive-text p{margin:4px 0;color:#a9bdd5;font-size:13px}.archive-text small{color:#6f8cab}
+.empty{border:1px dashed #31506e;border-radius:15px;padding:28px;text-align:center;color:var(--muted);margin-top:12px}
+.btn{background:linear-gradient(135deg,#83caff,#4d91d1);color:#071326;border:0;border-radius:10px;padding:10px 15px;font-weight:700}.btn.secondary{background:#173654;color:#c7e4ff;border:1px solid #315577}.btn:active{transform:translateY(1px)}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.field{background:#08182c;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;width:180px;outline:none}
+.mapbox{height:260px;border:1px solid #294969;border-radius:16px;margin-top:16px;position:relative;overflow:hidden;background-color:#0a2038;background-image:linear-gradient(35deg,transparent 47%,#234363 48%,#234363 49%,transparent 50%),linear-gradient(120deg,transparent 46%,#1b3b5b 47%,#1b3b5b 48%,transparent 49%),linear-gradient(#102b47 1px,transparent 1px),linear-gradient(90deg,#102b47 1px,transparent 1px);background-size:100% 100%,100% 100%,34px 34px,34px 34px}
+.map-label{position:absolute;top:15px;left:15px;background:#071a2dcc;border:1px solid #315477;border-radius:8px;padding:6px 9px;font-size:11px;color:#b9d9f6}
+.pin{position:absolute;left:52%;top:48%;transform:translate(-50%,-100%);font-size:28px;filter:drop-shadow(0 3px 5px #000)}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.settings-row:last-child{border:0}
+.toggle{width:42px;height:23px;border-radius:20px;background:#294665;position:relative}.toggle:after{content:"";position:absolute;width:17px;height:17px;top:3px;left:3px;border-radius:50%;background:#b7d7f4;transition:.2s}.toggle.on{background:#367eb6}.toggle.on:after{left:22px;background:white}
+@media(max-width:850px){.app{grid-template-columns:1fr;padding:10px}.sidebar{padding:12px}.brand{padding-bottom:10px}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.nav-label,.side-bottom{display:none}.nav button{justify-content:center;padding:9px 5px;font-size:12px;gap:6px}.main{padding:18px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.top-right .pill{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">A</div><div><h1>AURA</h1><small>TELEGRAM COMPANION</small></div></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav">
+    <button class="active" data-page="overview"><span class="ico">◈</span>Обзор</button>
+    <button data-page="chats"><span class="ico">▤</span>Чаты</button>
+    <button data-page="archive"><span class="ico">▣</span>Архив</button>
+    <button data-page="media"><span class="ico">▧</span>Медиа</button>
+    <button data-page="location"><span class="ico">⌖</span>Геолокация</button>
+    <button data-page="settings"><span class="ico">⚙</span>Настройки</button>
+  </nav>
+  <div class="side-bottom"><div class="status"><span class="dot"></span> Локальный демо-режим</div><p>Telegram пока не подключён.<br>Данные на экране — примеры.</p></div>
+</aside>
+<main class="main">
+  <header class="top"><div><div class="eyebrow">Private workspace</div><h2 id="page-title">Добро пожаловать в AURA</h2></div><div class="top-right"><span class="pill">● Demo mode</span><div class="avatar">A</div></div></header>
+  <div class="notice"><strong>Важно:</strong> это интерактивный прототип. Он не подключён к Telegram и не перехватывает удалённые сообщения или исчезающие фото.</div>
+
+  <section class="page active" id="overview">
+    <div class="grid">
+      <div class="stat"><div class="label">Чаты в демо</div><div class="value">03</div><div class="sub">Примеры интерфейса</div></div>
+      <div class="stat"><div class="label">Записи архива</div><div class="value">08</div><div class="sub">Тестовые сообщения</div></div>
+      <div class="stat"><div class="label">Медиафайлы</div><div class="value">04</div><div class="sub">Локальные примеры</div></div>
+    </div>
+    <div class="section-head"><h3>Последние чаты</h3><span class="muted">Демо-данные</span></div>
+    <div class="chat-list">
+      <div class="chat"><div class="chat-avatar">M</div><div class="chat-info"><strong>Маша</strong><p>Ты посмотрела новый фильм?</p></div><span class="time">12:42</span></div>
+      <div class="chat"><div class="chat-avatar">K</div><div class="chat-info"><strong>Кирилл</strong><p>Отправил фотографию</p></div><span class="time">Вчера</span></div>
+      <div class="chat"><div class="chat-avatar">Г</div><div class="chat-info"><strong>Группа · друзья</strong><p>Встречаемся в субботу</p></div><span class="time">Пн</span></div>
+    </div>
+  </section>
+
+  <section class="page" id="chats">
+    <div class="section-head"><h3>Мои чаты</h3><input class="search" placeholder="Поиск по чатам…" oninput="filterChats(this.value)"></div>
+    <div class="chat-list" id="chat-list">
+      <div class="chat"><div class="chat-avatar">M</div><div class="chat-info"><strong>Маша</strong><p>Ты посмотрела новый фильм?</p></div><span class="tag">Личный</span></div>
+      <div class="chat"><div class="chat-avatar">K</div><div class="chat-info"><strong>Кирилл</strong><p>Отправил фотографию</p></div><span class="tag">Личный</span></div>
+      <div class="chat"><div class="chat-avatar">Г</div><div class="chat-info"><strong>Группа · друзья</strong><p>Встречаемся в субботу</p></div><span class="tag">Группа</span></div>
+    </div>
+  </section>
+
+  <section class="page" id="archive">
+    <div class="section-head"><h3>Архив сообщений</h3><span class="muted">Тестовые записи</span></div>
+    <div class="card">
+      <div class="archive-item"><div class="archive-icon">✉</div><div class="archive-text"><strong>Маша · сегодня, 12:42</strong><p>Ты посмотрела новый фильм? Мне кажется, тебе понравится.</p><small>Текст · пример записи</small></div></div>
+      <div class="archive-item"><div class="archive-icon">✉</div><div class="archive-text"><strong>Кирилл · вчера, 18:06</strong><p>Давай перенесём встречу на выходные.</p><small>Текст · пример записи</small></div></div>
+      <div class="archive-item"><div class="archive-icon">⌖</div><div class="archive-text"><strong>Заметка · понедельник</strong><p>Место встречи: выбранная точка на карте.</p><small>Личная заметка · пример</small></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="media">
+    <div class="section-head"><h3>Медиаархив</h3><span class="muted">Только доступные материалы</span></div>
+    <div class="grid">
+      <div class="card"><div style="font-size:30px">▧</div><strong>Фотографии</strong><p class="muted">Медиа, которые ты сама сохранила или получила с разрешением.</p></div>
+      <div class="card"><div style="font-size:30px">▹</div><strong>Видео</strong><p class="muted">Личная коллекция доступных видео.</p></div>
+      <div class="card"><div style="font-size:30px">♫</div><strong>Аудио</strong><p class="muted">Сохранённые аудиофайлы и голосовые заметки.</p></div>
+    </div>
+    <div class="empty">Пока здесь нет загруженных файлов.<br><small>Это демо-раздел — подключение хранилища добавим позже.</small></div>
+  </section>
+
+  <section class="page" id="location">
+    <div class="section-head"><h3>Выбор геолокации</h3><span class="tag">Ручной выбор</span></div>
+    <p class="muted">Укажи координаты точки, которую хочешь отправить. Это выбранная точка, а не подтверждение твоего фактического местоположения.</p>
+    <div class="form-row"><input class="field" id="lat" type="number" step="any" placeholder="Широта, например 60.1699"><input class="field" id="lon" type="number" step="any" placeholder="Долгота, например 24.9384"><button class="btn" onclick="showPoint()">Показать точку</button></div>
+    <div class="mapbox"><div class="map-label" id="map-label">Предпросмотр карты · условная схема</div><div class="pin">📍</div></div>
+    <p id="point-result" class="muted">Точка ещё не выбрана.</p>
+    <button class="btn secondary" onclick="copyCoords()">Скопировать координаты</button>
+  </section>
+
+  <section class="page" id="settings">
+    <div class="section-head"><h3>Настройки AURA</h3><span class="muted">Прототип</span></div>
+    <div class="card">
+      <div class="settings-row"><div><strong>Тёмная тема</strong><div class="muted">Полуночные синие оттенки</div></div><div class="toggle on"></div></div>
+      <div class="settings-row"><div><strong>Локальные демо-данные</strong><div class="muted">Примеры отображаются только в этом макете</div></div><div class="toggle on"></div></div>
+      <div class="settings-row"><div><strong>Подключение Telegram</strong><div class="muted">Пока не настроено</div></div><span class="tag">Не подключено</span></div>
+    </div>
+  </section>
+</main>
+</div>
+<script>
+const titles={overview:"Добро пожаловать в AURA",chats:"Чаты",archive:"Архив сообщений",media:"Медиаархив",location:"Выбор геолокации",settings:"Настройки"};
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(btn.dataset.page).classList.add("active");
+ document.getElementById("page-title").textContent=titles[btn.dataset.page];
+}));
+function filterChats(q){document.querySelectorAll("#chat-list .chat").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q.toLowerCase())?"flex":"none")}
+let coords="";
+function showPoint(){
+ const lat=document.getElementById("lat").value,lon=document.getElementById("lon").value;
+ if(lat===""||lon===""){document.getElementById("point-result").textContent="Введи широту и долготу.";return}
+ if(+lat < -90 || +lat > 90 || +lon < -180 || +lon > 180){document.getElementById("point-result").textContent="Проверь координаты: широта от −90 до 90, долгота от −180 до 180.";return}
+ coords=lat+", "+lon;document.getElementById("point-result").textContent="Выбранная точка: "+coords;
+ document.getElementById("map-label").textContent="Выбрано: "+coords;
+}
+async function copyCoords(){if(!coords){document.getElementById("point-result").textContent="Сначала выбери точку.";return}
+ try{await navigator.clipboard.writeText(coords);document.getElementById("point-result").textContent="Координаты скопированы: "+coords}catch(e){document.getElementById("point-result").textContent="Координаты: "+coords}}
+</script>
+</body>
+</html>
